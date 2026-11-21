@@ -1,0 +1,30 @@
+# Dependencies
+**/node_modules/
+
+# Build outputs
+**/dist/
+**/.vite/
+
+# Environment
+.env
+**/.env
+!.env.example
+
+# Prisma
+**/prisma/dev.db*
+
+# Uploads
+uploads/
+backend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

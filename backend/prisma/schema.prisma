@@ -1,0 +1,625 @@
+// This is your Prisma schema file.
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// Enums
+// ============================================================
+
+enum RoleName {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING_ACTIVATION
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum SiteStatus {
+  ACTIVE
+  INACTIVE
+  COMPLETED
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+  TERMINATED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  LEAVE
+  HALF_DAY
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  ON_HOLD
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  CANCELLED
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+  RETIRED
+}
+
+enum MaterialTransactionType {
+  PURCHASE
+  USAGE
+  RETURN
+  ADJUSTMENT
+}
+
+enum DocumentType {
+  PHOTO
+  BLUEPRINT
+  CONTRACT
+  REPORT
+  OTHER
+}
+
+enum NotificationType {
+  LOW_STOCK
+  TASK_ASSIGNED
+  PAYMENT_DUE
+  SITE_ISSUE
+  SYSTEM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  PASSWORD_CHANGE
+  PASSWORD_RESET
+  PERMISSION_CHANGE
+  STATUS_CHANGE
+}
+
+// ============================================================
+// User & Access Control
+// ============================================================
+
+model Role {
+  id          String   @id @default(cuid())
+  name        RoleName @unique
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  users       UserPermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([name])
+}
+
+model UserPermission {
+  id           String    @id @default(cuid())
+  userId       String
+  permissionId String
+  grantedById  String?
+  grantedAt    DateTime  @default(now())
+  revokedAt    DateTime?
+  isActive     Boolean   @default(true)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  grantedBy  User?      @relation("GrantedPermissions", fields: [grantedById], references: [id])
+
+  @@unique([userId, permissionId])
+  @@index([userId])
+  @@index([permissionId])
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  phone             String?
+  avatarUrl         String?
+  status            UserStatus @default(PENDING_ACTIVATION)
+  roleId            String
+  role              Role       @relation(fields: [roleId], references: [id])
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  deletedAt         DateTime?
+
+  // Relations
+  permissions        UserPermission[]
+  grantedPerms       UserPermission[] @relation("GrantedPermissions")
+  refreshTokens      RefreshToken[]
+  managedProjects    Project[]        @relation("ProjectManager")
+  siteAssignments    SiteAssignment[] @relation("SiteManager")
+  assignedTasks      Task[]           @relation("TaskCreator")
+  taskAssignments    TaskAssignment[] @relation("TaskAssignee")
+  recordedAttendance Attendance[]     @relation("AttendanceRecorder")
+  recordedPayments   Payment[]        @relation("PaymentRecorder")
+  auditLogs          AuditLog[]
+  uploadedDocuments  Document[]
+  notifications      Notification[]
+  worker             Worker?
+
+  @@index([email])
+  @@index([roleId])
+  @@index([status])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  userAgent String?
+  ipAddress String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ============================================================
+// Projects & Sites
+// ============================================================
+
+model Project {
+  id              String        @id @default(cuid())
+  name            String
+  description     String?
+  code            String        @unique
+  status          ProjectStatus @default(PLANNING)
+  budget          Decimal       @db.Decimal(14, 2)
+  spentAmount     Decimal       @default(0) @db.Decimal(14, 2)
+  startDate       DateTime?
+  endDate         DateTime?
+  actualEndDate   DateTime?
+  progressPercent Int           @default(0)
+  managerId       String?
+  manager         User?         @relation("ProjectManager", fields: [managerId], references: [id])
+  createdBy       String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+
+  sites     ConstructionSite[]
+  documents Document[]
+
+  @@index([status])
+  @@index([managerId])
+  @@index([code])
+}
+
+model ConstructionSite {
+  id        String     @id @default(cuid())
+  name      String
+  code      String     @unique
+  address   String
+  city      String?
+  state     String?
+  country   String?
+  latitude  Float?
+  longitude Float?
+  status    SiteStatus @default(ACTIVE)
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  startDate DateTime?
+  endDate   DateTime?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  deletedAt DateTime?
+
+  assignments SiteAssignment[]
+  workers     Worker[]
+  attendance  Attendance[]
+  tasks       Task[]
+  equipment   Equipment[]
+  materials   Material[]
+  issues      SiteIssue[]
+  documents   Document[]
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model SiteAssignment {
+  id         String           @id @default(cuid())
+  siteId     String
+  userId     String
+  site       ConstructionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  user       User             @relation("SiteManager", fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt DateTime         @default(now())
+  removedAt  DateTime?
+  isActive   Boolean          @default(true)
+
+  @@unique([siteId, userId])
+  @@index([siteId])
+  @@index([userId])
+}
+
+model SiteIssue {
+  id           String           @id @default(cuid())
+  siteId       String
+  site         ConstructionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  reportedById String
+  title        String
+  description  String
+  severity     String           @default("MEDIUM")
+  status       String           @default("OPEN")
+  resolvedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([siteId])
+  @@index([status])
+}
+
+// ============================================================
+// Workforce
+// ============================================================
+
+model Worker {
+  id               String            @id @default(cuid())
+  employeeCode     String            @unique
+  firstName        String
+  lastName         String
+  email            String?           @unique
+  phone            String?
+  jobTitle         String
+  specialization   String?
+  dateOfBirth      DateTime?
+  hireDate         DateTime          @default(now())
+  employmentStatus EmploymentStatus  @default(ACTIVE)
+  paymentRate      Decimal           @db.Decimal(10, 2)
+  overtimeRate     Decimal           @db.Decimal(10, 2)
+  userId           String?           @unique
+  user             User?             @relation(fields: [userId], references: [id])
+  siteId           String?
+  site             ConstructionSite? @relation(fields: [siteId], references: [id])
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+
+  attendance      Attendance[]
+  taskAssignments TaskAssignment[]
+  payrollItems    PayrollItem[]
+  payments        Payment[]
+
+  @@index([siteId])
+  @@index([employmentStatus])
+  @@index([employeeCode])
+}
+
+// ============================================================
+// Attendance
+// ============================================================
+
+model Attendance {
+  id            String           @id @default(cuid())
+  workerId      String
+  worker        Worker           @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  siteId        String
+  site          ConstructionSite @relation(fields: [siteId], references: [id])
+  date          DateTime         @db.Date
+  status        AttendanceStatus @default(PRESENT)
+  checkInTime   DateTime?
+  checkOutTime  DateTime?
+  workingHours  Decimal?         @db.Decimal(6, 2)
+  overtimeHours Decimal?         @db.Decimal(6, 2)
+  notes         String?
+  recordedById  String?
+  recordedBy    User?            @relation("AttendanceRecorder", fields: [recordedById], references: [id])
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([workerId, date])
+  @@index([siteId, date])
+  @@index([workerId])
+  @@index([status])
+}
+
+// ============================================================
+// Tasks
+// ============================================================
+
+model Task {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus       @default(PENDING)
+  priority    TaskPriority     @default(MEDIUM)
+  dueDate     DateTime?
+  completedAt DateTime?
+  progress    Int              @default(0)
+  siteId      String
+  site        ConstructionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy   User?            @relation("TaskCreator", fields: [createdById], references: [id])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+
+  assignments TaskAssignment[]
+
+  @@index([siteId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model TaskAssignment {
+  id           String    @id @default(cuid())
+  taskId       String
+  task         Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  workerId     String
+  worker       Worker    @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  assignedToId String?
+  assignedTo   User?     @relation("TaskAssignee", fields: [assignedToId], references: [id])
+  assignedAt   DateTime  @default(now())
+  completedAt  DateTime?
+
+  @@unique([taskId, workerId])
+  @@index([taskId])
+  @@index([workerId])
+}
+
+// ============================================================
+// Payroll & Payments
+// ============================================================
+
+model Payroll {
+  id          String   @id @default(cuid())
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  siteId      String?
+  status      String   @default("DRAFT")
+  totalAmount Decimal  @default(0) @db.Decimal(14, 2)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items PayrollItem[]
+
+  @@index([periodStart, periodEnd])
+  @@index([siteId])
+}
+
+model PayrollItem {
+  id            String   @id @default(cuid())
+  payrollId     String
+  payroll       Payroll  @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  workerId      String
+  worker        Worker   @relation(fields: [workerId], references: [id])
+  regularHours  Decimal  @default(0) @db.Decimal(8, 2)
+  overtimeHours Decimal  @default(0) @db.Decimal(8, 2)
+  regularPay    Decimal  @default(0) @db.Decimal(12, 2)
+  overtimePay   Decimal  @default(0) @db.Decimal(12, 2)
+  deductions    Decimal  @default(0) @db.Decimal(12, 2)
+  netPay        Decimal  @default(0) @db.Decimal(12, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([payrollId])
+  @@index([workerId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  workerId      String
+  worker        Worker        @relation(fields: [workerId], references: [id])
+  payrollItemId String?
+  amount        Decimal       @db.Decimal(12, 2)
+  status        PaymentStatus @default(PENDING)
+  method        String?
+  reference     String?
+  paidAt        DateTime?
+  recordedById  String?
+  recordedBy    User?         @relation("PaymentRecorder", fields: [recordedById], references: [id])
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([workerId])
+  @@index([status])
+  @@index([paidAt])
+}
+
+// ============================================================
+// Equipment
+// ============================================================
+
+model Equipment {
+  id           String            @id @default(cuid())
+  name         String
+  code         String            @unique
+  type         String
+  description  String?
+  status       EquipmentStatus   @default(AVAILABLE)
+  purchaseDate DateTime?
+  purchaseCost Decimal?          @db.Decimal(12, 2)
+  siteId       String?
+  site         ConstructionSite? @relation(fields: [siteId], references: [id])
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  deletedAt    DateTime?
+
+  assignments EquipmentAssignment[]
+
+  @@index([siteId])
+  @@index([status])
+  @@index([code])
+}
+
+model EquipmentAssignment {
+  id          String    @id @default(cuid())
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  siteId      String?
+  assignedTo  String?
+  assignedAt  DateTime  @default(now())
+  returnedAt  DateTime?
+  notes       String?
+
+  @@index([equipmentId])
+  @@index([siteId])
+}
+
+// ============================================================
+// Materials
+// ============================================================
+
+model Material {
+  id            String            @id @default(cuid())
+  name          String
+  code          String            @unique
+  unit          String
+  quantity      Decimal           @default(0) @db.Decimal(12, 2)
+  minStockLevel Decimal           @default(0) @db.Decimal(12, 2)
+  unitCost      Decimal?          @db.Decimal(12, 2)
+  siteId        String?
+  site          ConstructionSite? @relation(fields: [siteId], references: [id])
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  deletedAt     DateTime?
+
+  transactions MaterialTransaction[]
+
+  @@index([siteId])
+  @@index([code])
+}
+
+model MaterialTransaction {
+  id           String                  @id @default(cuid())
+  materialId   String
+  material     Material                @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  type         MaterialTransactionType
+  quantity     Decimal                 @db.Decimal(12, 2)
+  unitCost     Decimal?                @db.Decimal(12, 2)
+  reference    String?
+  notes        String?
+  recordedById String?
+  createdAt    DateTime                @default(now())
+
+  @@index([materialId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============================================================
+// Documents
+// ============================================================
+
+model Document {
+  id           String            @id @default(cuid())
+  name         String
+  type         DocumentType      @default(OTHER)
+  url          String
+  mimeType     String?
+  size         Int?
+  projectId    String?
+  project      Project?          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  siteId       String?
+  site         ConstructionSite? @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  uploadedById String?
+  uploadedBy   User?             @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime          @default(now())
+
+  @@index([projectId])
+  @@index([siteId])
+}
+
+// ============================================================
+// Notifications
+// ============================================================
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType @default(SYSTEM)
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+// ============================================================
+// Audit Logs
+// ============================================================
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  userId     String?
+  user       User?       @relation(fields: [userId], references: [id])
+  action     AuditAction
+  resource   String
+  resourceId String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  @@index([userId])
+  @@index([resource])
+  @@index([action])
+  @@index([createdAt])
+}
