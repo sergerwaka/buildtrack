@@ -13,16 +13,16 @@ const features = [
 ];
 
 const showcase = [
-  { title: 'Worker Dashboard', desc: 'Manage your entire workforce from one screen.', img: '/images/screenshot-dashboard.png' },
-  { title: 'Attendance Log', desc: 'Daily records with hours and overtime.', img: '/images/screenshot-attendance.png' },
-  { title: 'Task Board', desc: 'Priorities, progress and assignments.', img: '/images/screenshot-tasks.png' },
-  { title: 'Payroll Report', desc: 'Per-worker regular and overtime pay.', img: '/images/screenshot-workers.png' },
+  { title: 'G+2 Residential Apartment', desc: 'Bibare, Kigali — completed 2025.', img: '/images/Doeejj.png' },
+  { title: 'G+1 Residential Building', desc: 'With swimming pool — completed 2025.', img: '/images/uyyy.jpeg' },
+  { title: 'G+1 Twin Houses', desc: 'Karama-Nyamirambo — completed 2024.', img: '/images/houesse.jpg' },
+  { title: 'G+3 Apartment, 13 Units', desc: 'Kigali — ongoing.', img: '/images/house_1233.png' },
 ];
 
 const testimonials = [
-  { quote: 'BuildTrack transformed how we run our sites. Attendance, payroll and tasks finally live in one place — and the overtime math just works.', name: 'Marie Claire Uwimana', role: 'Operations Lead, Kigali' },
-  { quote: 'We hired BuildTrack for our workforce. The project was delivered on time and within budget. Their project management is world-class.', name: 'Jean Paul Habimana', role: 'CEO, Kigali Tech Solutions' },
-  { quote: 'From onboarding to payroll, the team demonstrated true expertise. They built us something truly Rwandan and modern.', name: 'Patrick Nkurunziza', role: 'Director, Remera Business Park' },
+  { quote: 'BuildTrack transformed how we run our sites. Attendance, payroll and tasks finally live in one place — and the overtime math just works.', name: 'Marie Claire Uwimana', role: 'Operations Lead, Kigali', avatar: '/images/team_1.png' },
+  { quote: 'We hired BuildTrack for our workforce. The project was delivered on time and within budget. Their project management is world-class.', name: 'Jean Paul Habimana', role: 'CEO, Kigali Tech Solutions', avatar: '/images/team_3.png' },
+  { quote: 'From onboarding to payroll, the team demonstrated true expertise. They built us something truly Rwandan and modern.', name: 'Patrick Nkurunziza', role: 'Director, Remera Business Park', avatar: '/images/team_4.png' },
 ];
 
 export default function Home() {
@@ -36,7 +36,7 @@ export default function Home() {
       <nav className="landing-nav">
         <div className="landing-nav-inner">
           <Link to="/" className="landing-brand">
-            <img src="/images/logo.svg" alt="BuildTrack" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+            <img src="/images/logo.png" alt="BuildTrack" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
             <HardHat size={22} color="#f59e0b" />
             BuildTrack
           </Link>
@@ -83,7 +83,7 @@ export default function Home() {
             </div>
           </div>
           <div className="landing-hero-card">
-            <img src="/images/screenshot-dashboard.png" alt="BuildTrack dashboard" onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/images/placeholder.svg'; }} />
+            <img src="/images/slide_house_2.png" alt="BuildTrack dashboard" />
           </div>
         </div>
       </section>
@@ -120,9 +120,9 @@ export default function Home() {
             </div>
           </div>
           <div className="landing-who-imgs">
-            <div className="img tall" />
-            <div className="img" />
-            <div className="img" />
+            <div className="img tall" style={{ backgroundImage: "url('/images/house_2.png')" }} />
+            <div className="img" style={{ backgroundImage: "url('/images/slide_house_2.png')" }} />
+            <div className="img" style={{ backgroundImage: "url('/images/slide_house_3.png')" }} />
           </div>
         </div>
       </section>
@@ -182,7 +182,7 @@ export default function Home() {
             <div className="landing-testimonial" key={t.name}>
               <div className="quote">"{t.quote}"</div>
               <div className="who">
-                <div className="avatar" />
+                <div className="avatar" style={{ backgroundImage: `url('${t.avatar}')`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
                 <div>
                   <div className="name">{t.name}</div>
                   <div className="role">{t.role}</div>
