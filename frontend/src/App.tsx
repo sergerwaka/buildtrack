@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import Dashboard from './pages/Dashboard';
+import Home from './pages/Home';
 import Workers from './pages/Workers';
 import Attendance from './pages/Attendance';
 import Tasks from './pages/Tasks';
@@ -53,8 +54,8 @@ function AppLayout() {
           onMenuClick={() => setSidebarOpen((open) => !open)}
         />
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Dashboard />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/workers" element={<Workers />} />
             <Route path="/attendance" element={<Attendance />} />

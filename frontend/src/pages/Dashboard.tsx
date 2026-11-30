@@ -45,11 +45,11 @@ export default function Dashboard() {
             <div className="card-grid">
               <div className="card chart-card">
                 <h3 style={{ marginBottom: 12 }}>Weekly Attendance</h3>
-                <p style={{ color: '#6b7280', fontSize: 13 }}>Chart placeholder — connect Chart.js for live data.</p>
+                <p style={{ color: '#6b7280', fontSize: 13 }}>Live chart coming soon — attendance data is available in Reports.</p>
               </div>
               <div className="card chart-card">
                 <h3 style={{ marginBottom: 12 }}>Task Completion</h3>
-                <p style={{ color: '#6b7280', fontSize: 13 }}>Chart placeholder — connect Chart.js for live data.</p>
+                <p style={{ color: '#6b7280', fontSize: 13 }}>Live chart coming soon — task progress is tracked in Tasks.</p>
               </div>
             </div>
             <div className="card">

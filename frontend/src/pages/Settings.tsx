@@ -1,15 +1,40 @@
 import { useState } from 'react';
-import { Settings as SettingsIcon, CheckCircle, XCircle } from 'lucide-react';
-import { changePassword } from '../services/auth';
+import { Settings as SettingsIcon, Mail, CheckCircle, XCircle } from 'lucide-react';
+import { changePassword, changeEmail } from '../services/auth';
 import { useAuth } from '../context/AuthContext';
 
 export default function Settings() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
   const [message, setMessage] = useState({ text: '', type: 'success' as 'success' | 'error' });
+
+  async function handleEmailSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (newEmail !== confirmEmail) {
+      setMessage({ text: 'New emails do not match', type: 'error' });
+      return;
+    }
+    setEmailLoading(true);
+    try {
+      await changeEmail(emailCurrentPassword, newEmail);
+      await refreshUser();
+      setMessage({ text: 'Email changed successfully', type: 'success' });
+      setEmailCurrentPassword('');
+      setNewEmail('');
+      setConfirmEmail('');
+    } catch (err: any) {
+      setMessage({ text: err?.response?.data?.message || 'Email change failed', type: 'error' });
+    } finally {
+      setEmailLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,6 +85,34 @@ export default function Settings() {
             <div><strong>Role:</strong> {user?.role}</div>
             <div><strong>Status:</strong> {user?.status}</div>
           </div>
+        </div>
+
+        <div className="card" style={{ padding: 20, marginBottom: 20, maxWidth: 600 }}>
+          <h3 style={{ marginBottom: 12, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Mail size={16} color="#f59e0b" /> Change Email
+          </h3>
+          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
+            Current email: <strong>{user?.email}</strong>
+          </p>
+          <form onSubmit={handleEmailSubmit}>
+            <div className="form-group">
+              <label>Current Password</label>
+              <input className="input" type="password" value={emailCurrentPassword} onChange={(e) => setEmailCurrentPassword(e.target.value)} required />
+            </div>
+            <div className="form-group">
+              <label>New Email</label>
+              <input className="input" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
+            </div>
+            <div className="form-group">
+              <label>Confirm New Email</label>
+              <input className="input" type="email" value={confirmEmail} onChange={(e) => setConfirmEmail(e.target.value)} required />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button className="btn btn-primary" type="submit" disabled={emailLoading}>
+                {emailLoading ? 'Changing...' : 'Change Email'}
+              </button>
+            </div>
+          </form>
         </div>
 
         <div className="card" style={{ padding: 20, maxWidth: 600 }}>

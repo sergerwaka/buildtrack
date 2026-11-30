@@ -10,6 +10,7 @@ import {
   verifyResetToken,
 } from '../../utils/jwt';
 import { AppError } from '../../utils/AppError';
+import { logAudit } from '../../utils/audit';
 import type { RegisterInput } from './auth.validator';
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -250,4 +251,40 @@ export async function changePassword(userId: string, currentPassword: string, ne
   });
 
   return { message: 'Password changed successfully.' };
+}
+
+export async function changeEmail(userId: string, currentPassword: string, newEmail: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.deletedAt) {
+    throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
+  }
+
+  const ok = await comparePassword(currentPassword, user.passwordHash);
+  if (!ok) {
+    throw new AppError(400, 'Current password is incorrect', 'INVALID_CURRENT_PASSWORD');
+  }
+
+  if (newEmail === user.email) {
+    return { message: 'Email is already your current email.', email: user.email };
+  }
+
+  const existing = await prisma.user.findUnique({ where: { email: newEmail } });
+  if (existing) {
+    throw new AppError(409, 'Email already in use', 'EMAIL_EXISTS');
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { email: newEmail },
+  });
+
+  await logAudit({
+    userId,
+    action: 'UPDATE',
+    resource: 'User',
+    resourceId: userId,
+    details: { email: newEmail },
+  });
+
+  return { message: 'Email changed successfully.', email: updated.email };
 }

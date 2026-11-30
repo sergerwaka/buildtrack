@@ -8,6 +8,7 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
+  changeEmailSchema,
 } from './auth.validator';
 import { AppError } from '../../utils/AppError';
 
@@ -61,6 +62,12 @@ export const changePassword = asyncHandler(async (req: Request, res: Response) =
   const input = parse(changePasswordSchema, req.body);
   const result = await authService.changePassword(req.user!.id, input.currentPassword, input.newPassword);
   res.status(200).json({ success: true, message: result.message });
+});
+
+export const changeEmail = asyncHandler(async (req: Request, res: Response) => {
+  const input = parse(changeEmailSchema, req.body);
+  const result = await authService.changeEmail(req.user!.id, input.currentPassword, input.newEmail);
+  res.status(200).json({ success: true, message: result.message, data: { email: result.email } });
 });
 
 export const me = asyncHandler(async (req: Request, res: Response) => {

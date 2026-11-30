@@ -17,5 +17,6 @@ router.post('/reset-password', authController.resetPassword);
 // Protected routes
 router.get('/me', authenticate, authController.me);
 router.post('/change-password', authenticate, authController.changePassword);
+router.post('/change-email', authenticate, authController.changeEmail);
 
 export default router;

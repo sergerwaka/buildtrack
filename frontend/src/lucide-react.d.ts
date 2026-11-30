@@ -35,4 +35,10 @@ declare module 'lucide-react' {
   export const Calendar: ComponentType<IconProps>;
   export const FolderKanban: ComponentType<IconProps>;
   export const AlertTriangle: ComponentType<IconProps>;
+  export const ArrowRight: ComponentType<IconProps>;
+  export const MapPin: ComponentType<IconProps>;
+  export const Facebook: ComponentType<IconProps>;
+  export const Twitter: ComponentType<IconProps>;
+  export const Instagram: ComponentType<IconProps>;
+  export const Linkedin: ComponentType<IconProps>;
 }

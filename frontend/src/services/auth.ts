@@ -33,6 +33,11 @@ export async function changePassword(currentPassword: string, newPassword: strin
   return res.data.data;
 }
 
+export async function changeEmail(currentPassword: string, newEmail: string): Promise<{ message: string; email: string }> {
+  const res = await api.post('/auth/change-email', { currentPassword, newEmail });
+  return res.data.data;
+}
+
 export function isAuthenticated(): boolean {
   return !!localStorage.getItem('accessToken');
 }
