@@ -1,17 +1,18 @@
 # Image manifest for BuildTrack landing page
 
-Drop your own pictures into this folder using these exact file names.
-The site references them directly, so no code changes are needed.
+Images in this folder are **licensed stock photography from Unsplash** (free for commercial use).
+They are local files — no external runtime dependency.
 
-## Required / recommended
-- `logo.svg` (or `logo.png`) — brand logo, used in navbar, sidebar, footer
-- `hero.jpg` — landing hero background (1920×1080 recommended)
-- `feature-01.png` … `feature-06.png` — feature section images (800×600)
-- `screenshot-dashboard.png`, `screenshot-workers.png`, `screenshot-attendance.png`, `screenshot-tasks.png` — app screenshots (1600×900)
-- `testimonial-01.jpg` … `testimonial-03.jpg` — avatar photos (200×200, square)
-- `empty-*.svg` — empty-state illustrations (optional)
+## Current images
+- `hero.jpg` — landing hero background (construction site)
+- `building-01.jpg` … `building-07.jpg` — showcase + "who we are" collage + hero card
+- `placeholder.svg` — generic fallback
+
+## To use your own pictures
+Overwrite any file above with your own image (same filename, any web format: JPG/PNG/WebP/SVG).
+No code changes are needed.
 
 ## Notes
-- Missing files gracefully fall back to `placeholder.svg` / CSS gradients, so the site always builds.
-- Supported formats: SVG, PNG, JPG, WebP.
-- Keep file sizes reasonable (compress images for web).
+- No testimonials are shown (this is a new product).
+- No logo image is used — the brand mark is the HardHat icon + "BuildTrack" wordmark.
+- Keep file sizes reasonable (compress for web).

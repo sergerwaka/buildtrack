@@ -13,16 +13,10 @@ const features = [
 ];
 
 const showcase = [
-  { title: 'G+2 Residential Apartment', desc: 'Bibare, Kigali — completed 2025.', img: '/images/Doeejj.png' },
-  { title: 'G+1 Residential Building', desc: 'With swimming pool — completed 2025.', img: '/images/uyyy.jpeg' },
-  { title: 'G+1 Twin Houses', desc: 'Karama-Nyamirambo — completed 2024.', img: '/images/houesse.jpg' },
-  { title: 'G+3 Apartment, 13 Units', desc: 'Kigali — ongoing.', img: '/images/house_1233.png' },
-];
-
-const testimonials = [
-  { quote: 'BuildTrack transformed how we run our sites. Attendance, payroll and tasks finally live in one place — and the overtime math just works.', name: 'Marie Claire Uwimana', role: 'Operations Lead, Kigali', avatar: '/images/team_1.png' },
-  { quote: 'We hired BuildTrack for our workforce. The project was delivered on time and within budget. Their project management is world-class.', name: 'Jean Paul Habimana', role: 'CEO, Kigali Tech Solutions', avatar: '/images/team_3.png' },
-  { quote: 'From onboarding to payroll, the team demonstrated true expertise. They built us something truly Rwandan and modern.', name: 'Patrick Nkurunziza', role: 'Director, Remera Business Park', avatar: '/images/team_4.png' },
+  { title: 'Modern Residential Build', desc: 'Quality materials and expert craftsmanship.', img: '/images/building-05.jpg' },
+  { title: 'Commercial Construction', desc: 'Offices, retail and commercial hubs.', img: '/images/building-06.jpg' },
+  { title: 'Renovation & Remodeling', desc: 'Breathing new life into spaces.', img: '/images/building-07.jpg' },
+  { title: 'Design-Build Projects', desc: 'From concept to keys, under one roof.', img: '/images/building-01.jpg' },
 ];
 
 export default function Home() {
@@ -36,14 +30,12 @@ export default function Home() {
       <nav className="landing-nav">
         <div className="landing-nav-inner">
           <Link to="/" className="landing-brand">
-            <img src="/images/logo.png" alt="BuildTrack" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
             <HardHat size={22} color="#f59e0b" />
             BuildTrack
           </Link>
           <div className="landing-nav-links">
             <a href="#features">Features</a>
             <a href="#showcase">Product</a>
-            <a href="#testimonials">Stories</a>
             <a href="#contact">Contact</a>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -83,7 +75,7 @@ export default function Home() {
             </div>
           </div>
           <div className="landing-hero-card">
-            <img src="/images/slide_house_2.png" alt="BuildTrack dashboard" />
+            <img src="/images/building-01.jpg" alt="Modern construction project" />
           </div>
         </div>
       </section>
@@ -120,9 +112,9 @@ export default function Home() {
             </div>
           </div>
           <div className="landing-who-imgs">
-            <div className="img tall" style={{ backgroundImage: "url('/images/house_2.png')" }} />
-            <div className="img" style={{ backgroundImage: "url('/images/slide_house_2.png')" }} />
-            <div className="img" style={{ backgroundImage: "url('/images/slide_house_3.png')" }} />
+            <div className="img tall" style={{ backgroundImage: "url('/images/building-02.jpg')" }} />
+            <div className="img" style={{ backgroundImage: "url('/images/building-03.jpg')" }} />
+            <div className="img" style={{ backgroundImage: "url('/images/building-04.jpg')" }} />
           </div>
         </div>
       </section>
@@ -172,27 +164,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="landing-section" id="testimonials">
-        <div style={{ fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-amber-dark)', marginBottom: 12, fontWeight: 600 }}>Testimonials</div>
-        <h2>What Our <span style={{ color: 'var(--color-amber-dark)', fontStyle: 'italic' }}>Clients Say</span></h2>
-        <p className="lead">Real stories from real teams who trust BuildTrack with their sites.</p>
-        <div className="landing-testimonials">
-          {testimonials.map((t) => (
-            <div className="landing-testimonial" key={t.name}>
-              <div className="quote">"{t.quote}"</div>
-              <div className="who">
-                <div className="avatar" style={{ backgroundImage: `url('${t.avatar}')`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                <div>
-                  <div className="name">{t.name}</div>
-                  <div className="role">{t.role}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* CTA band */}
       <div className="landing-cta-band">
         <h2>Ready to Build Your Dream Team?</h2>
@@ -218,7 +189,6 @@ export default function Home() {
             <h4>Company</h4>
             <a href="#about">About Us</a>
             <a href="#showcase">Projects</a>
-            <a href="#testimonials">Stories</a>
             <a href="#contact">Contact</a>
           </div>
           <div>

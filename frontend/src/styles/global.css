@@ -296,7 +296,7 @@ tr:hover td { background: #fafafa; }
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/images/slide_house_1.png');
+  background-image: url('/images/hero.jpg');
   background-size: cover;
   background-position: center;
   opacity: 0.22;

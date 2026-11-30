@@ -44,7 +44,6 @@ export default function Sidebar({ open, onNavigate }: Props) {
   return (
     <aside className={`sidebar${open ? ' open' : ''}`}>
       <div className="sidebar-brand">
-        <img src="/images/logo.png" alt="BuildTrack" style={{ height: 24 }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
         <HardHat size={22} /> BuildTrack
       </div>
       <nav className="sidebar-nav">
