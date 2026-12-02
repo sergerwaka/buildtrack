@@ -15,6 +15,7 @@ export const listPayrollQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   siteId: z.string().optional(),
   status: z.enum(['DRAFT', 'FINALIZED', 'PAID', 'CANCELLED']).optional(),
+  search: z.string().optional(),
 });
 
 export const generatePayrollSchema = z.object({

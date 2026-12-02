@@ -23,6 +23,7 @@ export const listPaymentsQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   workerId: z.string().optional(),
   status: z.enum(['PENDING', 'PAID', 'PARTIAL', 'CANCELLED']).optional(),
+  search: z.string().optional(),
 });
 
 export type CreatePaymentInput = z.infer<typeof createPaymentSchema>;

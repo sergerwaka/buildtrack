@@ -45,16 +45,16 @@ export default function Dashboard() {
             <div className="card-grid">
               <div className="card chart-card">
                 <h3 style={{ marginBottom: 12 }}>Weekly Attendance</h3>
-                <p style={{ color: '#6b7280', fontSize: 13 }}>Live chart coming soon — attendance data is available in Reports.</p>
+                <p style={{ color: '#6b7280', fontSize: 13 }}>Attendance trends are available in the Attendance and Reports sections.</p>
               </div>
               <div className="card chart-card">
                 <h3 style={{ marginBottom: 12 }}>Task Completion</h3>
-                <p style={{ color: '#6b7280', fontSize: 13 }}>Live chart coming soon — task progress is tracked in Tasks.</p>
+                <p style={{ color: '#6b7280', fontSize: 13 }}>Track task progress in the Tasks section.</p>
               </div>
             </div>
             <div className="card">
               <h3 style={{ marginBottom: 12 }}>Recent Activity</h3>
-              <p style={{ color: '#6b7280', fontSize: 13 }}>Recent attendance, tasks, payments, and worker registrations will appear here.</p>
+              <p style={{ color: '#6b7280', fontSize: 13 }}>Recent activity will appear here once your team starts logging attendance, tasks and payments.</p>
             </div>
           </>
         )}

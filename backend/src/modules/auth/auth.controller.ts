@@ -49,7 +49,7 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
   const input = parse(forgotPasswordSchema, req.body);
   const result = await authService.forgotPassword(input.email);
-  res.status(200).json({ success: true, message: result.message, data: result.resetToken ? { resetToken: result.resetToken } : undefined });
+  res.status(200).json({ success: true, message: result.message });
 });
 
 export const resetPassword = asyncHandler(async (req: Request, res: Response) => {

@@ -24,6 +24,7 @@ export interface PaymentFilters {
   limit?: number;
   workerId?: string;
   status?: PaymentStatus;
+  search?: string;
 }
 
 export interface PaymentSummary {

@@ -30,7 +30,7 @@ export default function Payments() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 0 });
-  const [filters, setFilters] = useState<PaymentFilters>({ page: 1, limit: 10 });
+  const [filters, setFilters] = useState<PaymentFilters>({ page: 1, limit: 10, search: '' });
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [summary, setSummary] = useState<PaymentSummaryType | null>(null);
 
@@ -83,7 +83,7 @@ export default function Payments() {
 
   useEffect(() => {
     loadPayments();
-  }, [filters.page, filters.limit, filters.workerId, filters.status]);
+  }, [filters.page, filters.limit, filters.search, filters.workerId, filters.status]);
 
   function showMessage(text: string, type: 'success' | 'error') {
     setMessage({ text, type });
@@ -98,6 +98,10 @@ export default function Payments() {
 
   function handleStatusFilter(e: React.ChangeEvent<HTMLSelectElement>) {
     setFilters({ ...filters, page: 1, status: (e.target.value || undefined) as PaymentStatus | undefined });
+  }
+
+  function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFilters({ ...filters, page: 1, search: e.target.value });
   }
 
   function handlePageChange(page: number) {
@@ -251,6 +255,10 @@ export default function Payments() {
                 <option value="">All statuses</option>
                 {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
+            </div>
+            <div className="form-group" style={{ marginBottom: 0, gridColumn: 'span 2' }}>
+              <label>Search worker name or code</label>
+              <input className="input" value={filters.search || ''} onChange={handleSearchChange} />
             </div>
           </div>
         </div>

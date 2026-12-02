@@ -29,7 +29,7 @@ export default function Payroll() {
   const [payrolls, setPayrolls] = useState<Payroll[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 0 });
-  const [filters, setFilters] = useState<PayrollFilters>({ page: 1, limit: 10 });
+  const [filters, setFilters] = useState<PayrollFilters>({ page: 1, limit: 10, search: '' });
   const [sites, setSites] = useState<SiteOption[]>([]);
 
   // ---- Modal state ----
@@ -75,7 +75,7 @@ export default function Payroll() {
 
   useEffect(() => {
     loadPayrolls();
-  }, [filters.page, filters.limit, filters.siteId, filters.status]);
+  }, [filters.page, filters.limit, filters.search, filters.siteId, filters.status]);
 
   function showMessage(text: string, type: 'success' | 'error') {
     setMessage({ text, type });
@@ -90,6 +90,10 @@ export default function Payroll() {
 
   function handleStatusFilter(e: React.ChangeEvent<HTMLSelectElement>) {
     setFilters({ ...filters, page: 1, status: (e.target.value || undefined) as PayrollStatus | undefined });
+  }
+
+  function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFilters({ ...filters, page: 1, search: e.target.value });
   }
 
   function handlePageChange(page: number) {
@@ -192,6 +196,10 @@ export default function Payroll() {
                 <option value="">All statuses</option>
                 {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
+            </div>
+            <div className="form-group" style={{ marginBottom: 0, gridColumn: 'span 2' }}>
+              <label>Search site name</label>
+              <input className="input" value={filters.search || ''} onChange={handleSearchChange} />
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Plus, Edit, Trash2, CheckCircle, XCircle, Clock, SortAsc, SortDesc } from 'lucide-react';
 import {
   listWorkers,
   getWorker,
@@ -18,7 +18,7 @@ export default function Workers() {
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 0 });
-  const [filters, setFilters] = useState<WorkerFilters>({ page: 1, limit: 10 });
+  const [filters, setFilters] = useState<WorkerFilters>({ page: 1, limit: 10, sortBy: 'createdAt', sortOrder: 'desc' as const });
   const [sites, setSites] = useState<SiteOption[]>([]);
 
   // ---- Modal state ----
@@ -75,7 +75,7 @@ export default function Workers() {
 
   useEffect(() => {
     loadWorkers();
-  }, [filters.page, filters.limit, filters.search, filters.siteId, filters.status]);
+  }, [filters.page, filters.limit, filters.search, filters.siteId, filters.status, filters.sortBy, filters.sortOrder]);
 
   function showMessage(text: string, type: 'success' | 'error') {
     setMessage({ text, type });
@@ -94,6 +94,14 @@ export default function Workers() {
 
   function handleStatusFilterChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setFilters({ ...filters, page: 1, status: e.target.value as any || undefined });
+  }
+
+  function handleSortChange(sortBy: WorkerFilters['sortBy']) {
+    if (filters.sortBy === sortBy) {
+      setFilters({ ...filters, page: 1, sortOrder: filters.sortOrder === 'asc' ? 'desc' : 'asc' });
+    } else {
+      setFilters({ ...filters, page: 1, sortBy, sortOrder: 'desc' });
+    }
   }
 
   function handlePageChange(page: number) {
@@ -210,6 +218,25 @@ export default function Workers() {
     }
   }
 
+  // Render a sort indicator
+  function sortIndicator(sortBy: WorkerFilters['sortBy']) {
+    if (filters.sortBy !== sortBy) return <></>;
+    return filters.sortOrder === 'asc' ? <SortAsc size={12} style={{ marginLeft: 4 }} /> : <SortDesc size={12} style={{ marginLeft: 4 }} />;
+  }
+
+  // Render a sortable header
+  function sortHeader(label: string, sortBy: WorkerFilters['sortBy']) {
+    return (
+      <th
+        key={sortBy}
+        style={{ cursor: 'pointer', userSelect: 'none', fontWeight: 600 }}
+        onClick={() => handleSortChange(sortBy)}
+      >
+        {label}{sortIndicator(sortBy)}
+      </th>
+    );
+  }
+
   // Render a status badge
   function statusBadge(status: string) {
     const map: Record<string, string> = {
@@ -273,13 +300,13 @@ export default function Workers() {
             <table>
               <thead>
                 <tr>
-                  <th>Employee Code</th>
-                  <th>Name</th>
-                  <th>Job Title</th>
+                  {sortHeader('Employee Code', 'employeeCode')}
+                  {sortHeader('Name', 'lastName')}
+                  {sortHeader('Job Title', 'jobTitle')}
                   <th>Site</th>
-                  <th>Status</th>
-                  <th>Payment Rate</th>
-                  <th>Created</th>
+                  {sortHeader('Status', 'employmentStatus')}
+                  {sortHeader('Payment Rate', 'paymentRate')}
+                  {sortHeader('Created', 'createdAt')}
                   <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>

@@ -19,7 +19,7 @@ export default function Attendance() {
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 0 });
-  const [filters, setFilters] = useState<AttendanceFilters>({ page: 1, limit: 10 });
+  const [filters, setFilters] = useState<AttendanceFilters>({ page: 1, limit: 10, search: '' });
   const [workers, setWorkers] = useState<WorkerOption[]>([]);
   const [sites, setSites] = useState<SiteOption[]>([]);
 
@@ -74,7 +74,7 @@ export default function Attendance() {
 
   useEffect(() => {
     loadAttendance();
-  }, [filters.page, filters.limit, filters.siteId, filters.workerId, filters.date, filters.status, filters.from, filters.to]);
+  }, [filters.page, filters.limit, filters.search, filters.siteId, filters.workerId, filters.date, filters.status, filters.from, filters.to]);
 
   function showMessage(text: string, type: 'success' | 'error') {
     setMessage({ text, type });
@@ -110,6 +110,10 @@ export default function Attendance() {
 
   function handleDateFilter(e: React.ChangeEvent<HTMLInputElement>) {
     setFilters({ ...filters, page: 1, date: e.target.value || undefined });
+  }
+
+  function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFilters({ ...filters, page: 1, search: e.target.value });
   }
 
   function handlePageChange(page: number) {
@@ -322,6 +326,7 @@ export default function Attendance() {
                 <option value="HALF_DAY">Half Day</option>
               </select>
               <input className="input" type="date" value={filters.date || ''} onChange={handleDateFilter} style={{ width: 150 }} />
+              <input className="input" placeholder="Search worker name or code" value={filters.search || ''} onChange={handleSearchChange} style={{ width: 200 }} />
             </div>
           </div>
 

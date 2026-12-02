@@ -5,10 +5,19 @@ import { getAccessibleSiteIds } from '../../utils/siteScope';
 import type { CreatePaymentInput, UpdatePaymentInput, ListPaymentsQuery } from './payments.validator';
 
 export async function listPayments(query: ListPaymentsQuery, user: { id: string; role: { name: string } }) {
-  const { page, limit, workerId, status } = query;
+  const { page, limit, workerId, status, search } = query;
   const where: any = {};
   if (workerId) where.workerId = workerId;
   if (status) where.status = status;
+  if (search) {
+    where.worker = {
+      OR: [
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+        { employeeCode: { contains: search, mode: 'insensitive' } },
+      ],
+    };
+  }
 
   // Site scoping via worker's site
   const accessible = await getAccessibleSiteIds(user);

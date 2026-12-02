@@ -24,6 +24,7 @@ export interface AttendanceFilters {
   limit?: number;
   siteId?: string;
   workerId?: string;
+  search?: string;
   date?: string;
   status?: 'PRESENT' | 'ABSENT' | 'LATE' | 'LEAVE' | 'HALF_DAY';
   from?: string;

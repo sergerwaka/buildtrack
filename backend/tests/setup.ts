@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
-// Override DB for tests (use the dev buildtrack database).
-process.env.DATABASE_URL = 'postgres://postgres:postgres@localhost:51214/buildtrack?sslmode=disable';
+// Tests run against the configured DATABASE_URL (Neon by default).
+// To use a local test DB, set DATABASE_URL in .env before running tests.
 process.env.NODE_ENV = 'test';
 
 import { prisma } from '../src/config/prisma';

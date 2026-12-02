@@ -8,6 +8,8 @@ export interface WorkerFilters {
   search?: string;
   siteId?: string;
   status?: 'ACTIVE' | 'INACTIVE' | 'TERMINATED';
+  sortBy?: 'employeeCode' | 'firstName' | 'lastName' | 'jobTitle' | 'employmentStatus' | 'createdAt' | 'paymentRate';
+  sortOrder?: 'asc' | 'desc';
 }
 
 export async function listWorkers(filters: WorkerFilters = {}): Promise<Paginated<Worker>> {
@@ -18,6 +20,8 @@ export async function listWorkers(filters: WorkerFilters = {}): Promise<Paginate
       search: filters.search,
       siteId: filters.siteId,
       status: filters.status,
+      sortBy: filters.sortBy,
+      sortOrder: filters.sortOrder,
     },
   });
   return res.data.data;

@@ -5,7 +5,7 @@ import { getAccessibleSiteIds } from '../../utils/siteScope';
 import type { CreateWorkerInput, UpdateWorkerInput, ListWorkersQuery, ChangeEmploymentStatusInput, AssignWorkerSiteInput } from './workers.validator';
 
 export async function listWorkers(query: ListWorkersQuery, user: { id: string; role: { name: string } }) {
-  const { page, limit, search, siteId, status, jobTitle } = query;
+  const { page, limit, search, siteId, status, jobTitle, sortBy, sortOrder } = query;
   const where: any = { deletedAt: null };
   if (siteId) where.siteId = siteId;
   if (status) where.employmentStatus = status;
@@ -26,10 +26,17 @@ export async function listWorkers(query: ListWorkersQuery, user: { id: string; r
       : { in: accessible.length ? accessible : ['__none__'] };
   }
 
+  const orderBy: any = {};
+  if (sortBy) {
+    orderBy[sortBy] = sortOrder;
+  } else {
+    orderBy.createdAt = 'desc';
+  }
+
   const items = await prisma.worker.findMany({
     where,
     include: { site: { select: { id: true, name: true, code: true } } },
-    orderBy: { createdAt: 'desc' },
+    orderBy,
     skip: (page - 1) * limit,
     take: limit,
   });

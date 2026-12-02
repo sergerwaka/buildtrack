@@ -1,6 +1,6 @@
 # Image manifest for BuildTrack landing page
 
-Images in this folder are **licensed stock photography from Unsplash** (free for commercial use).
+Images in this folder are licensed stock photography from Unsplash (free for commercial use).
 They are local files — no external runtime dependency.
 
 ## Current images
@@ -13,6 +13,7 @@ Overwrite any file above with your own image (same filename, any web format: JPG
 No code changes are needed.
 
 ## Notes
-- No testimonials are shown (this is a new product).
+- No testimonials are shown (this is a new product with no customers yet).
 - No logo image is used — the brand mark is the HardHat icon + "BuildTrack" wordmark.
+- No fake stats or unverified claims are used anywhere on the site.
 - Keep file sizes reasonable (compress for web).

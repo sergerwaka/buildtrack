@@ -44,6 +44,8 @@ export const listWorkersQuerySchema = z.object({
   siteId: z.string().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'TERMINATED']).optional(),
   jobTitle: z.string().optional(),
+  sortBy: z.enum(['employeeCode', 'firstName', 'lastName', 'jobTitle', 'employmentStatus', 'createdAt', 'paymentRate']).optional(),
+  sortOrder: z.enum(['asc', 'desc']).default('desc'),
 });
 
 export type CreateWorkerInput = z.infer<typeof createWorkerSchema>;

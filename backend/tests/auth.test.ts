@@ -90,13 +90,34 @@ describe('Authentication', () => {
     superToken = login.body.data.accessToken;
   });
 
-  it('forgot/reset password flow', async () => {
+  it('forgot password returns success', async () => {
     const fp = await request(app).post('/api/v1/auth/forgot-password').send({ email: 'admin@test.com' });
     expect(fp.status).toBe(200);
-    const token = fp.body.data.resetToken;
+    expect(fp.body.success).toBe(true);
+  });
+
+  it('reset password works with a valid token', async () => {
+    // Create a user to test reset against
+    await prisma.user.create({
+      data: {
+        email: 'reset@test.com',
+        passwordHash: await (await import('bcryptjs')).hash('oldpass123', 12),
+        firstName: 'Reset',
+        lastName: 'User',
+        status: 'ACTIVE',
+        roleId: (await prisma.role.findUnique({ where: { name: 'MANAGER' } }))!.id,
+        passwordChangedAt: new Date(),
+      },
+    });
+
+    const { signResetToken } = await import('../src/utils/jwt');
+    const user = await prisma.user.findUnique({ where: { email: 'reset@test.com' } });
+    const token = signResetToken(user!.id, user!.passwordChangedAt);
+
     const rp = await request(app).post('/api/v1/auth/reset-password').send({ token, newPassword: 'resetpass123' });
     expect(rp.status).toBe(200);
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'admin@test.com', password: 'resetpass123' });
+
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'reset@test.com', password: 'resetpass123' });
     expect(login.status).toBe(200);
   });
 });

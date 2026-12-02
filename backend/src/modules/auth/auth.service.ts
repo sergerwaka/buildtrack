@@ -11,6 +11,7 @@ import {
 } from '../../utils/jwt';
 import { AppError } from '../../utils/AppError';
 import { logAudit } from '../../utils/audit';
+import { sendMail, buildResetPasswordUrl } from '../../utils/email';
 import type { RegisterInput } from './auth.validator';
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -182,11 +183,30 @@ export async function forgotPassword(email: string) {
   }
 
   const resetToken = signResetToken(user.id, user.passwordChangedAt);
+  const resetUrl = buildResetPasswordUrl(resetToken);
 
-  return {
-    message: 'If the email exists, a reset link has been sent.',
-    resetToken,
-  };
+  // Send reset email (non-fatal — flow continues even if email fails).
+  try {
+    await sendMail({
+      to: user.email,
+      subject: 'Reset your BuildTrack password',
+      text: `Hi ${user.firstName},\n\nYou requested a password reset for your BuildTrack account.\n\nClick the link below to set a new password:\n${resetUrl}\n\nThis link expires in 15 minutes. If you didn't request this, you can safely ignore this email.\n\n— The BuildTrack team`,
+      html: `<div style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1f2937;">
+        <h2 style="color: #1f2a44;">Reset your BuildTrack password</h2>
+        <p>Hi ${user.firstName},</p>
+        <p>You requested a password reset for your BuildTrack account.</p>
+        <p>
+          <a href="${resetUrl}" style="background:#f59e0b;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block;">Reset password</a>
+        </p>
+        <p style="font-size:12px;color:#6b7280;">This link expires in 15 minutes. If you didn't request this, you can safely ignore this email.</p>
+        <p>— The BuildTrack team</p>
+      </div>`,
+    });
+  } catch (emailErr) {
+    console.error('[email] failed to send reset email:', emailErr);
+  }
+
+  return { message: 'If the email exists, a reset link has been sent.' };
 }
 
 export async function resetPassword(token: string, newPassword: string) {

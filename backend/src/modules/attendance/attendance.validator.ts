@@ -22,6 +22,7 @@ export const listAttendanceQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(200).default(50),
   siteId: z.string().optional(),
   workerId: z.string().optional(),
+  search: z.string().optional(),
   date: z.coerce.date().optional(),
   status: z.enum(['PRESENT', 'ABSENT', 'LATE', 'LEAVE', 'HALF_DAY']).optional(),
   from: z.coerce.date().optional(),

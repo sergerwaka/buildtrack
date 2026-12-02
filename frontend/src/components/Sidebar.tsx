@@ -55,13 +55,15 @@ export default function Sidebar({ open, onNavigate }: Props) {
               to={item.to}
               className={location.pathname === item.to ? 'active' : ''}
               onClick={onNavigate}
+              aria-label={item.label}
+              aria-current={location.pathname === item.to ? 'page' : undefined}
             >
               {item.icon} {item.label}
             </Link>
           ))}
       </nav>
       <div className="sidebar-footer">
-        <button onClick={handleLogout}>
+        <button onClick={handleLogout} aria-label="Logout">
           <LogOut size={18} /> Logout
         </button>
       </div>

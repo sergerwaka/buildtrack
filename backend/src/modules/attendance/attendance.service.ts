@@ -67,7 +67,7 @@ export async function recordAttendance(input: RecordAttendanceInput, actor: { id
 }
 
 export async function listAttendance(query: ListAttendanceQuery, user: { id: string; role: { name: string } }) {
-  const { page, limit, siteId, workerId, date, status, from, to } = query;
+  const { page, limit, siteId, workerId, search, date, status, from, to } = query;
   const where: any = {};
   if (siteId) where.siteId = siteId;
   if (workerId) where.workerId = workerId;
@@ -75,6 +75,15 @@ export async function listAttendance(query: ListAttendanceQuery, user: { id: str
   if (date) where.date = date;
   if (from || to) {
     where.date = { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) };
+  }
+  if (search) {
+    where.worker = {
+      OR: [
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+        { employeeCode: { contains: search, mode: 'insensitive' } },
+      ],
+    };
   }
 
   const accessible = await getAccessibleSiteIds(user);

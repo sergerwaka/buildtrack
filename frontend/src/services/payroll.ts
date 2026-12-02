@@ -38,6 +38,7 @@ export interface PayrollFilters {
   limit?: number;
   siteId?: string;
   status?: PayrollStatus;
+  search?: string;
 }
 
 export interface PayrollReport {

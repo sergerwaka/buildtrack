@@ -5,10 +5,15 @@ import { getAccessibleSiteIds } from '../../utils/siteScope';
 import type { CreatePayrollInput, UpdatePayrollInput, ListPayrollQuery, GeneratePayrollInput } from './payroll.validator';
 
 export async function listPayrolls(query: ListPayrollQuery, user: { id: string; role: { name: string } }) {
-  const { page, limit, siteId, status } = query;
+  const { page, limit, siteId, status, search } = query;
   const where: any = {};
   if (siteId) where.siteId = siteId;
   if (status) where.status = status;
+  if (search) {
+    where.site = {
+      name: { contains: search, mode: 'insensitive' },
+    };
+  }
 
   const accessible = await getAccessibleSiteIds(user);
   if (accessible !== null) {
