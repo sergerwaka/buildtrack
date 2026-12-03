@@ -12,7 +12,7 @@ describe('Authorization', () => {
   let managerToken: string;
 
   beforeAll(async () => {
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     superToken = login.body.data.accessToken;
     await request(app).post('/api/v1/auth/register').set('Authorization', `Bearer ${superToken}`).send({ email: 'mgr@test.com', password: 'mgrpass123', firstName: 'M', lastName: 'G', role: 'MANAGER' });
     const mlogin = await request(app).post('/api/v1/auth/login').send({ email: 'mgr@test.com', password: 'mgrpass123' });
@@ -44,3 +44,4 @@ describe('Authorization', () => {
     expect(res.status).toBe(403);
   });
 });
+

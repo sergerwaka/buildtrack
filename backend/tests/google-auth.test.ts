@@ -76,7 +76,7 @@ describe('Google Sign-In', () => {
   it('signs in an existing SUPER_ADMIN without changing role or permissions', async () => {
     const permsBefore = await prisma.userPermission.count();
 
-    const res = await signInWithGoogle({ email: 'superadmin@buildtrack.local', sub: 'google-super' });
+    const res = await signInWithGoogle({ email: 'sergerwaka@gmail.com', sub: 'google-super' });
 
     expect(res.status).toBe(200);
     expect(res.body.data.user.role).toBe('SUPER_ADMIN');
@@ -87,7 +87,7 @@ describe('Google Sign-In', () => {
       include: { user: { include: { role: true } } },
     });
     expect(identity).not.toBeNull();
-    expect(identity!.user.email).toBe('superadmin@buildtrack.local');
+    expect(identity!.user.email).toBe('sergerwaka@gmail.com');
     expect(identity!.user.role.name).toBe('SUPER_ADMIN');
 
     const permsAfter = await prisma.userPermission.count();
@@ -222,3 +222,4 @@ describe('Google Sign-In', () => {
     expect(refreshed.status).toBe(401);
   });
 });
+

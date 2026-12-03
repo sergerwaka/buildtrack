@@ -9,7 +9,7 @@ describe('Projects', () => {
 
   beforeAll(async () => {
     await resetDb();
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     token = login.body.data.accessToken;
   });
 
@@ -60,3 +60,4 @@ describe('Projects', () => {
     expect(get.status).toBe(404);
   });
 });
+

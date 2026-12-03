@@ -10,7 +10,7 @@ describe('Attendance', () => {
 
   beforeAll(async () => {
     await resetDb();
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     token = login.body.data.accessToken;
     const proj = await request(app).post('/api/v1/projects').set('Authorization', `Bearer ${token}`).send({ name: 'P1', code: 'P1' });
     const site = await request(app).post('/api/v1/sites').set('Authorization', `Bearer ${token}`).send({ name: 'S1', code: 'S1', address: 'Addr', projectId: proj.body.data.id });
@@ -50,3 +50,4 @@ describe('Attendance', () => {
     expect(res.body.data.summary.present + res.body.data.summary.late).toBe(1);
   });
 });
+

@@ -13,7 +13,7 @@ describe('Authentication', () => {
   it('logs in the seeded super admin', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+      .send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.accessToken).toBeTruthy();
@@ -24,7 +24,7 @@ describe('Authentication', () => {
   it('rejects invalid credentials', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'superadmin@buildtrack.local', password: 'wrong' });
+      .send({ email: 'sergerwaka@gmail.com', password: 'wrong' });
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('INVALID_CREDENTIALS');
   });
@@ -34,13 +34,13 @@ describe('Authentication', () => {
       .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${superToken}`);
     expect(res.status).toBe(200);
-    expect(res.body.data.email).toBe('superadmin@buildtrack.local');
+    expect(res.body.data.email).toBe('sergerwaka@gmail.com');
   });
 
   it('refreshes tokens', async () => {
     const login = await request(app)
       .post('/api/v1/auth/login')
-      .send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+      .send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     const refresh = login.body.data.refreshToken;
     const res = await request(app).post('/api/v1/auth/refresh').send({ refreshToken: refresh });
     expect(res.status).toBe(200);
@@ -85,7 +85,7 @@ describe('Authentication', () => {
       .send({ currentPassword: 'change-this-password', newPassword: 'newsuperpass' });
     expect(res.status).toBe(200);
     // login with new password
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@buildtrack.local', password: 'newsuperpass' });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'sergerwaka@gmail.com', password: 'newsuperpass' });
     expect(login.status).toBe(200);
     superToken = login.body.data.accessToken;
   });
@@ -121,3 +121,4 @@ describe('Authentication', () => {
     expect(login.status).toBe(200);
   });
 });
+

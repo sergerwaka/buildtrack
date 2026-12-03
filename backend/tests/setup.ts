@@ -1,7 +1,12 @@
 import 'dotenv/config';
 
-// Tests run against the configured DATABASE_URL (Neon by default).
-// To use a local test DB, set DATABASE_URL in .env before running tests.
+// Tests run against DATABASE_URL by default (Neon dev branch).
+// Set TEST_DATABASE_URL to point vitest at a separate Neon branch/database
+// so local test runs never wipe production data.
+if (process.env.TEST_DATABASE_URL) {
+  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+}
+
 process.env.NODE_ENV = 'test';
 
 import { prisma } from '../src/config/prisma';
@@ -39,7 +44,7 @@ export async function resetDb() {
   const passwordHash = await bcrypt.hash('change-this-password', 12);
   const superAdmin = await prisma.user.create({
     data: {
-      email: 'superadmin@buildtrack.local',
+      email: 'sergerwaka@gmail.com',
       passwordHash,
       firstName: 'Super',
       lastName: 'Admin',

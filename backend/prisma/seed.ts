@@ -54,7 +54,7 @@ async function main() {
   // here we just ensure the permission rows exist.
 
   // Super admin user
-  const email = process.env.SEED_SUPER_ADMIN_EMAIL || 'superadmin@buildtrack.local';
+  const email = process.env.SEED_SUPER_ADMIN_EMAIL || 'sergerwaka@gmail.com';
   const password = process.env.SEED_SUPER_ADMIN_PASSWORD || 'change-this-password';
   const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 12;
   const passwordHash = await bcrypt.hash(password, saltRounds);

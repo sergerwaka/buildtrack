@@ -10,7 +10,7 @@ describe('Workers', () => {
 
   beforeAll(async () => {
     await resetDb();
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'superadmin@buildtrack.local', password: 'change-this-password' });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'sergerwaka@gmail.com', password: 'change-this-password' });
     token = login.body.data.accessToken;
 
     const proj = await request(app).post('/api/v1/projects').set('Authorization', `Bearer ${token}`).send({ name: 'P1', code: 'P1' });
@@ -66,3 +66,4 @@ describe('Workers', () => {
     expect(res.body.data.employmentStatus).toBe('TERMINATED');
   });
 });
+
