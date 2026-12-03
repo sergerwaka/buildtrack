@@ -194,6 +194,7 @@ model User {
   uploadedDocuments  Document[]
   notifications      Notification[]
   worker             Worker?
+  googleIdentity     GoogleIdentity?
 
   @@index([email])
   @@index([roleId])
@@ -213,6 +214,20 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// A Google account linked to exactly one BuildTrack user.
+// One-to-one both ways: one Google identity per user, one user per Google identity.
+model GoogleIdentity {
+  id         String    @id @default(cuid())
+  googleId   String    @unique
+  userId     String    @unique
+  email      String
+  linkedAt   DateTime  @default(now())
+  lastUsedAt DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email])
 }
 
 // ============================================================

@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { login as loginApi, logout as logoutApi, me as meApi } from '../services/auth';
+import { login as loginApi, loginWithGoogle as loginWithGoogleApi, logout as logoutApi, me as meApi } from '../services/auth';
 import type { User } from '../types';
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
+  loginWithGoogle: (idToken: string) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -38,6 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user;
   };
 
+  const loginWithGoogle = async (idToken: string) => {
+    const data = await loginWithGoogleApi(idToken);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = async () => {
     await logoutApi();
     setUser(null);
@@ -49,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

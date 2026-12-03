@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, HardHat } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,14 +23,23 @@ export default function Login() {
     }
     setLoading(true);
     try {
-      const user = await login(email, password);
-      if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN' || user.role === 'MANAGER') {
-        navigate('/dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      await login(email, password);
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed. Check your credentials.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleCredential = async (idToken: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      await loginWithGoogle(idToken);
+      navigate('/dashboard', { replace: true });
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Google sign-in failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -43,6 +53,14 @@ export default function Login() {
         </div>
         <h1 style={{ textAlign: 'center' }}>BuildTrack</h1>
         <p style={{ textAlign: 'center' }}>Construction Site & Workforce Management</p>
+
+        <div className={loading ? 'google-signin disabled' : 'google-signin'}>
+          <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
+        </div>
+        <div className="login-divider">
+          <span>or continue with email</span>
+        </div>
+
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Email</label>

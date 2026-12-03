@@ -27,6 +27,10 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+
+  // Google Sign-In (Google Identity Services / OpenID Connect)
+  // The OAuth 2.0 Web Client ID from Google Cloud Console. Public, not a secret.
+  GOOGLE_CLIENT_ID: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -9,6 +9,18 @@ export async function login(email: string, password: string): Promise<AuthRespon
   return data;
 }
 
+/**
+ * Exchanges a Google ID token for the application's normal session.
+ * Only the token is sent — never an email or name typed by the client.
+ */
+export async function loginWithGoogle(idToken: string): Promise<AuthResponse> {
+  const res = await api.post('/auth/google', { idToken });
+  const data = res.data.data as AuthResponse;
+  localStorage.setItem('accessToken', data.accessToken);
+  localStorage.setItem('refreshToken', data.refreshToken);
+  return data;
+}
+
 export async function logout(): Promise<void> {
   const refreshToken = localStorage.getItem('refreshToken');
   try {

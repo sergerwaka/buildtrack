@@ -14,6 +14,11 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+export const googleLoginSchema = z.object({
+  // The ID token (credential) returned by Google Identity Services.
+  idToken: z.string().min(20, 'Google credential is missing or malformed'),
+});
+
 export const refreshSchema = z.object({
   refreshToken: z.string().optional(),
 });
@@ -39,6 +44,7 @@ export const changeEmailSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type GoogleLoginInput = z.infer<typeof googleLoginSchema>;
 export type RefreshInput = z.infer<typeof refreshSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

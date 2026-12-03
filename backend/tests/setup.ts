@@ -10,7 +10,7 @@ import bcrypt from 'bcryptjs';
 export async function resetDb() {
   // Truncate all tables in one statement (prisma dev drops concurrent connections).
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "AuditLog","Notification","Document","MaterialTransaction","Material","EquipmentAssignment","Equipment","Payment","PayrollItem","Payroll","TaskAssignment","Task","Attendance","SiteIssue","SiteAssignment","ConstructionSite","Project","RefreshToken","UserPermission","Worker","User","Permission","Role" CASCADE;',
+    'TRUNCATE TABLE "AuditLog","Notification","Document","MaterialTransaction","Material","EquipmentAssignment","Equipment","Payment","PayrollItem","Payroll","TaskAssignment","Task","Attendance","SiteIssue","SiteAssignment","ConstructionSite","Project","RefreshToken","GoogleIdentity","UserPermission","Worker","User","Permission","Role" CASCADE;',
   );
 
   // Seed roles

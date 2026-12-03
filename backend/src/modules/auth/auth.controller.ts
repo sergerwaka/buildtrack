@@ -4,6 +4,7 @@ import * as authService from './auth.service';
 import {
   registerSchema,
   loginSchema,
+  googleLoginSchema,
   refreshSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -29,6 +30,15 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const input = parse(loginSchema, req.body);
   const result = await authService.login(input.email, input.password);
+  res.status(200).json({ success: true, message: 'Login successful', data: result });
+});
+
+export const googleLogin = asyncHandler(async (req: Request, res: Response) => {
+  const input = parse(googleLoginSchema, req.body);
+  const result = await authService.googleLogin(input.idToken, {
+    ipAddress: req.ip,
+    userAgent: req.get('user-agent') ?? null,
+  });
   res.status(200).json({ success: true, message: 'Login successful', data: result });
 });
 

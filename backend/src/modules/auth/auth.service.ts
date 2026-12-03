@@ -12,6 +12,7 @@ import {
 import { AppError } from '../../utils/AppError';
 import { logAudit } from '../../utils/audit';
 import { sendMail, buildResetPasswordUrl } from '../../utils/email';
+import { verifyGoogleIdToken } from '../../utils/google';
 import type { RegisterInput } from './auth.validator';
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,6 +37,51 @@ function sanitizeUser(user: {
     role: user.role.name,
     createdAt: user.createdAt,
   };
+}
+
+/**
+ * Issues an application session using the exact same JWT + refresh-token
+ * mechanism as the password login. Google sign-in never gets its own tokens.
+ */
+async function createSession(user: {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  status: string;
+  role: { name: string };
+  createdAt: Date;
+}) {
+  const accessToken = signAccessToken(user);
+  const jti = crypto.randomUUID();
+  const refreshToken = signRefreshToken(user.id, jti);
+
+  await prisma.refreshToken.create({
+    data: {
+      tokenHash: hashToken(refreshToken),
+      userId: user.id,
+      expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
+    },
+  });
+
+  return {
+    user: sanitizeUser(user),
+    accessToken,
+    refreshToken,
+  };
+}
+
+/** Maps an application account status to a clear, non-leaky sign-in error. */
+function assertAccountActive(status: string) {
+  if (status === 'ACTIVE') return;
+  if (status === 'PENDING_ACTIVATION') {
+    throw new AppError(403, 'Your account is awaiting administrator approval.', 'ACCOUNT_PENDING');
+  }
+  if (status === 'SUSPENDED') {
+    throw new AppError(403, 'Your account has been suspended. Please contact an administrator.', 'ACCOUNT_SUSPENDED');
+  }
+  throw new AppError(403, 'Your account is not active. Please contact an administrator.', 'ACCOUNT_INACTIVE');
 }
 
 export async function register(input: RegisterInput, creator: { id: string; role: { name: string } }) {
@@ -98,23 +144,111 @@ export async function login(email: string, password: string) {
     data: { lastLoginAt: new Date() },
   });
 
-  const accessToken = signAccessToken(user);
-  const jti = crypto.randomUUID();
-  const refreshToken = signRefreshToken(user.id, jti);
+  return createSession(user);
+}
 
-  await prisma.refreshToken.create({
+/**
+ * Google Sign-In.
+ *
+ * Security rules enforced here:
+ *  - The ID token is verified with Google's library (signature, audience, issuer, expiry).
+ *  - The Google email must be verified by Google before it is used for matching.
+ *  - Google never creates accounts and never assigns roles or permissions.
+ *  - Non-ACTIVE accounts (pending / suspended / inactive) are refused, never reactivated.
+ *  - A Google identity can only ever be linked to one application account.
+ */
+export async function googleLogin(
+  idToken: string,
+  meta?: { ipAddress?: string | null; userAgent?: string | null },
+) {
+  const profile = await verifyGoogleIdToken(idToken);
+
+  if (!profile.emailVerified) {
+    throw new AppError(
+      403,
+      'Google has not verified this email address. Use a verified Google account or contact an administrator.',
+      'GOOGLE_EMAIL_UNVERIFIED',
+    );
+  }
+
+  // 1. Already-linked Google account → use the linked user (never re-match by email).
+  const identity = await prisma.googleIdentity.findUnique({
+    where: { googleId: profile.sub },
+    include: { user: { include: { role: true } } },
+  });
+
+  if (identity) {
+    const linkedUser = identity.user;
+    if (linkedUser.deletedAt) {
+      throw new AppError(403, 'This account is no longer available.', 'ACCOUNT_DISABLED');
+    }
+    assertAccountActive(linkedUser.status);
+
+    await prisma.googleIdentity.update({
+      where: { id: identity.id },
+      data: { lastUsedAt: new Date(), email: profile.email },
+    });
+
+    if (linkedUser.status === 'ACTIVE') {
+      await prisma.user.update({ where: { id: linkedUser.id }, data: { lastLoginAt: new Date() } });
+    }
+
+    return createSession(linkedUser);
+  }
+
+  // 2. Not linked yet → match on Google-verified email only.
+  const existing = await prisma.user.findUnique({
+    where: { email: profile.email },
+    include: { role: true, googleIdentity: true },
+  });
+
+  if (!existing || existing.deletedAt) {
+    // No account exists. Do NOT self-register: account creation stays admin-only.
+    throw new AppError(
+      403,
+      'No BuildTrack account uses this Google email. Ask an administrator to create your account.',
+      'GOOGLE_ACCOUNT_NOT_REGISTERED',
+    );
+  }
+
+  assertAccountActive(existing.status);
+
+  // An account may only be linked to one Google identity.
+  if (existing.googleIdentity && existing.googleIdentity.googleId !== profile.sub) {
+    throw new AppError(
+      409,
+      'This account is already linked to a different Google account. Contact an administrator to resolve it.',
+      'GOOGLE_IDENTITY_CONFLICT',
+    );
+  }
+
+  await prisma.googleIdentity.create({
     data: {
-      tokenHash: hashToken(refreshToken),
-      userId: user.id,
-      expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
+      googleId: profile.sub,
+      userId: existing.id,
+      email: profile.email,
+      lastUsedAt: new Date(),
     },
   });
 
-  return {
-    user: sanitizeUser(user),
-    accessToken,
-    refreshToken,
-  };
+  // Only fill a missing avatar; never overwrite an administrator-managed picture.
+  if (!existing.avatarUrl && profile.picture) {
+    await prisma.user.update({ where: { id: existing.id }, data: { avatarUrl: profile.picture } });
+  }
+
+  await prisma.user.update({ where: { id: existing.id }, data: { lastLoginAt: new Date() } });
+
+  await logAudit({
+    userId: existing.id,
+    action: 'UPDATE',
+    resource: 'User',
+    resourceId: existing.id,
+    details: { event: 'google_account_linked', googleEmail: profile.email },
+    ipAddress: meta?.ipAddress ?? null,
+    userAgent: meta?.userAgent ?? null,
+  });
+
+  return createSession(existing);
 }
 
 export async function refresh(refreshToken: string) {
